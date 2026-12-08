@@ -36,6 +36,7 @@ jobs:
       with:
         activate-environment: yardl
         environment-file: temp-ci-environment.yml
+        miniforge-version: latest
     - id: yardl
       name: Install yardl
       run: |
