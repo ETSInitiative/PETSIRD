@@ -3,9 +3,11 @@ channels:
   - conda-forge
   - defaults
 dependencies:
+  # NB: CI strips "# local" lines
   - bash-completion>=2.11 # local
   - ccache>=4.5.1
   - cmake>=3.21.3
+  # CI: compile with system compilers (will eventually fail if too outdated compared to conda-forge)
   - compilers             # local
   - h5py>=3.7
   - hdf5>=1.12.1
