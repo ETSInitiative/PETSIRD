@@ -18,8 +18,8 @@ include(CMakePackageConfigHelpers)
 # make sure that shared libraries can link against this static one
 set(CMAKE_POSITION_INDEPENDENT_CODE True)
 
-if(WIN32)
-  add_compile_options(/W2)
+if(MSVC)
+  add_compile_options(/W3)
 else()
   add_compile_options(-Wall -Wextra -pedantic)
 endif()
