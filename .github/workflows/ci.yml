@@ -104,6 +104,35 @@ jobs:
       with:
         name: cpp-${{ matrix.os }}-petsird
         path: ${{ steps.prep.outputs.tgz }}
+  build-windows-vcpkg:
+    runs-on: windows-latest
+    env:
+      VCPKG_ROOT: C:\vcpkg # preset needs it; set explicitly in case the image drops it
+    steps:
+    - uses: actions/checkout@v7
+      with: {submodules: recursive}
+    # preinstalled vcpkg can predate manifest baseline (breaking resolution)
+    - name: Fetch vcpkg baseline
+      run: |
+        git -C "$VCPKG_ROOT" fetch origin "$(sed -n 's/.*"builtin-baseline": "\(.*\)".*/\1/p' cpp/vcpkg.json)"
+    - name: Install yardl
+      run: |
+        DEST=$PWD/yardl ./install_yardl.sh
+        echo "$PWD/yardl" >> "$GITHUB_PATH"
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Build model
+      run: cd model && yardl generate
+    - name: Configure
+      run: cd cpp && cmake --preset vcpkg
+    - name: Build
+      run: cmake --build cpp/build-vcpkg --config Release
+    - name: Install
+      run: cmake --install cpp/build-vcpkg --config Release
+    - name: Run cpp (binary format; vcpkg build has no HDF5)
+      run: |
+        cpp/build-vcpkg/helpers/Release/petsird_generator.exe --binary test.petsirdbin
+        cpp/build-vcpkg/helpers/Release/petsird_analysis.exe test.petsirdbin
   gh-release-draft:
     needs: build
     runs-on: ubuntu-slim
