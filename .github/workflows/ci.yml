@@ -69,7 +69,7 @@ jobs:
       run: just run-cpp
     - name: Build cpp example
       run: |
-        just cmake_source_dir=ccp/example cmake_build_dir=cpp/example/build build-cpp
+        just cmake_source_dir=cpp/example cmake_build_dir=cpp/example/build build-cpp
     - id: prep
       name: Prepare deployment
       run: |

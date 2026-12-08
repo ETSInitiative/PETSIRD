@@ -1,5 +1,6 @@
 /cpp/generated/
 /cpp/build*/
+/cpp/example/build/
 /cpp/install*/
 /cpp/vcpkg_installed/
 /python/petsird/

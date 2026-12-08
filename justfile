@@ -26,7 +26,7 @@ cmake_build_dir := "cpp/build"
     if [ ! -f {{cmake_build_dir}}/CMakeCache.txt ]; then \
       just cmake_install_prefix={{cmake_install_prefix}} \
         cmake_build_type={{cmake_build_type}} cmake_build_dir={{cmake_build_dir}} \
-        configure; \
+        cmake_source_dir={{cmake_source_dir}} configure; \
     fi
 
 @generate:
