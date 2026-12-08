@@ -47,12 +47,12 @@ Note: these instructions should also work on Windows when you installed Git for 
    cd /wherever/PETSIRD
    conda env create
    conda activate petsird
-   ./install_yardl.sh`
+   ./install_yardl.sh
    ```
 
 2. Use `just` to build everything for you
    ```sh
-   PATH=$PWD/yardl:$PATH # or in PS $Env:Path = $PWD.Path + "\yardl;" + $Env:Path + $Env:Path
+   PATH=$PWD/yardl:$PATH # or in PS $Env:Path = $PWD.Path + "\yardl;" + $Env:Path
    just build
    ```
    If you cannot use `just` and/or `conda`, you can generate the model yourself.

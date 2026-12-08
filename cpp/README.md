@@ -2,7 +2,7 @@
 
 This directory builds a library from C++ code to read/write PETSIRD data.
 
-<strong>Unless you are a PETSIRD developer, you probably want to just install `conda-forge::libppetsird`</strong>.
+<strong>Unless you are a PETSIRD developer, you probably want to just install `conda-forge::libpetsird`</strong>.
 You can then create your own project based on the [example directory](example/README.md) and the code in the `helpers` directory.
 
 The C++ `helpers` code shows writing to and reading from a PETSIRD file (either in HDF5 or binary format).
@@ -30,7 +30,7 @@ This will give you all tools include CMake, a compatible compiler, as well as al
 Install vcpkg, set `VCPKG_ROOT` as recommended, install CMake, ninja, a compiler and maybe other things, e.g.
 on Linux you might need
 ```sh
-sudo apt install pkg-config ninja-build gfortran cmake build-essentials
+sudo apt install pkg-config ninja-build gfortran cmake build-essential
 ```
 Note: dependencies listed in vcpkg.json will automatically be installed when running CMake as below.
 If not, you can always do `vcpkg install`
