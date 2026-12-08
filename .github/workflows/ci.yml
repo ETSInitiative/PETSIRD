@@ -57,7 +57,11 @@ jobs:
       run: pytest python
     - name: Build cpp
       run: |
-        export HDF5_ROOT="$CONDA_PREFIX"
+        if [ "${{ matrix.os }}" = windows ]; then
+          export HDF5_ROOT="$CONDA_PREFIX/Library"
+        else
+          export HDF5_ROOT="$CONDA_PREFIX"
+        fi
         just cmake_install_prefix="$PWD/cpp/install" build-cpp
         echo CMAKE_PREFIX_PATH="$PWD/cpp/install" >> $GITHUB_ENV
     - name: Run cpp
