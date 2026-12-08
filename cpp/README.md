@@ -35,6 +35,9 @@ sudo apt install pkg-config ninja-build gfortran cmake build-essentials
 Note: dependencies listed in vcpkg.json will automatically be installed when running CMake as below.
 If not, you can always do `vcpkg install`
 
+HDF5 is not listed in `vcpkg.json`, so the `vcpkg` preset builds with `USE_HDF5=OFF`.
+If you configure without the preset, pass `-DUSE_HDF5:BOOL=OFF` as well.
+
 #### Example configuration on Windows using VS
 
 Install Git for Windows (which includes Git Bash), CMake and Visual Studio
