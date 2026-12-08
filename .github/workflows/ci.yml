@@ -18,7 +18,7 @@ jobs:
     strategy:
       matrix:
         cppVersion: [17]
-        os: [ubuntu, macos] # windows needs https://github.com/conda-forge/howardhinnant_date-feedstock/issues/23
+        os: [ubuntu, macos, windows]
     environment: pypi
     permissions: {id-token: write}
     runs-on: ${{ matrix.os }}-latest
@@ -28,6 +28,10 @@ jobs:
     - name: strip environment.yml
       run: |
         cat environment.yml | grep -Ev "#.*local" > temp-ci-environment.yml
+        if [ "${{ matrix.os }}" = windows ]; then
+          # https://github.com/conda-forge/howardhinnant_date-feedstock/issues/23
+          echo "  - howardhinnant_date<3.0.4" >> temp-ci-environment.yml
+        fi
     - uses: conda-incubator/setup-miniconda@v4
       with:
         activate-environment: yardl
@@ -81,7 +85,7 @@ jobs:
         tgz="petsird_${tag}${DL_SUFFIX}"
         if test ${{ matrix.os }} = windows; then
           cd cpp/install
-          zip -r "../../$tgz" .
+          zip -r "../../$tgz" . || 7z a -tzip "../../$tgz" .
         else
           tar -czf "$tgz" -C cpp/install .
         fi
