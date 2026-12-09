@@ -123,6 +123,7 @@ jobs:
     runs-on: windows-latest
     env:
       VCPKG_ROOT: C:\vcpkg # preset needs it; set explicitly in case the image drops it
+      VCPKG_BINARY_SOURCES: clear;files,C:/vcpkg-cache,readwrite
     steps:
     - uses: actions/checkout@v7
       with: {submodules: recursive}
@@ -138,6 +139,12 @@ jobs:
         GH_TOKEN: ${{ github.token }}
     - name: Build model
       run: cd model && yardl generate
+    - name: Cache vcpkg binaries
+      uses: actions/cache@v6
+      with:
+        path: C:\vcpkg-cache
+        key: vcpkg-${{ runner.os }}-${{ hashFiles('cpp/vcpkg.json') }}
+        restore-keys: vcpkg-${{ runner.os }}-
     - name: Configure
       run: cd cpp && cmake --preset vcpkg
     - name: Build
