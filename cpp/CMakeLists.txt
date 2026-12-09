@@ -18,8 +18,8 @@ include(CMakePackageConfigHelpers)
 # make sure that shared libraries can link against this static one
 set(CMAKE_POSITION_INDEPENDENT_CODE True)
 
-if(WIN32)
-  add_compile_options(/W2)
+if(MSVC)
+  add_compile_options(/W3)
 else()
   add_compile_options(-Wall -Wextra -pedantic)
 endif()
@@ -34,9 +34,9 @@ option(USE_HDF5 "Enable PETSIRD HDF5 support" ON)
 # set internal option in the generated CMakeLists.txt from our own
 # (as we can't get access to the value of the internal one)
 if (CMAKE_VERSION VERSION_LESS 4.2)
-  set(PETSIRD_GENERATED_USE_HDF5  ${USE_HDF5} CACHE BOOL "Use HDF5")
+  set(PETSIRD_GENERATED_USE_HDF5  ${USE_HDF5} CACHE BOOL "Use HDF5" FORCE)
 else()
-  set(CACHE{PETSIRD_GENERATED_USE_HDF5} TYPE BOOL HELP "Use HDF5" VALUE ${USE_HDF5})
+  set(CACHE{PETSIRD_GENERATED_USE_HDF5} TYPE BOOL HELP "Use HDF5" FORCE VALUE ${USE_HDF5})
 endif()
 
 # assume that yardl was run with the following in the _package.yml

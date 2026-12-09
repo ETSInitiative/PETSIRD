@@ -23,7 +23,7 @@ case "$OS" in
     YARDL_OS="darwin"
     SUFFIX=".tar.gz"
     ;;
-  Windows|MINGW64_NT*)
+  Windows|MINGW64_NT*|MSYS_NT*)
     YARDL_OS="windows"
     SUFFIX=".zip"
     ;;

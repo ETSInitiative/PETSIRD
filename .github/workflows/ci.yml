@@ -18,7 +18,7 @@ jobs:
     strategy:
       matrix:
         cppVersion: [17]
-        os: [ubuntu, macos] # windows needs https://github.com/conda-forge/howardhinnant_date-feedstock/issues/23
+        os: [ubuntu, macos, windows]
     environment: pypi
     permissions: {id-token: write}
     runs-on: ${{ matrix.os }}-latest
@@ -28,10 +28,15 @@ jobs:
     - name: strip environment.yml
       run: |
         cat environment.yml | grep -Ev "#.*local" > temp-ci-environment.yml
+        if [ "${{ matrix.os }}" = windows ]; then
+          # https://github.com/conda-forge/howardhinnant_date-feedstock/issues/23
+          echo "  - howardhinnant_date<3.0.4" >> temp-ci-environment.yml
+        fi
     - uses: conda-incubator/setup-miniconda@v4
       with:
         activate-environment: yardl
         environment-file: temp-ci-environment.yml
+        miniforge-version: latest
     - id: yardl
       name: Install yardl
       run: |
@@ -53,14 +58,28 @@ jobs:
       run: pytest python
     - name: Build cpp
       run: |
-        export HDF5_ROOT="$CONDA_PREFIX"
-        just cmake_install_prefix="$PWD/cpp/install" build-cpp
+        # conda-forge win-64 hdf5 is MSVC-built; its C++ lib cannot link with MinGW
+        if [ "${{ matrix.os }}" = windows ]; then
+          just cmake_use_hdf5=OFF cmake_install_prefix="$PWD/cpp/install" build-cpp
+        else
+          export HDF5_ROOT="$CONDA_PREFIX"
+          just cmake_install_prefix="$PWD/cpp/install" build-cpp
+        fi
         echo CMAKE_PREFIX_PATH="$PWD/cpp/install" >> $GITHUB_ENV
     - name: Run cpp
-      run: just run-cpp
+      run: |
+        if [ "${{ matrix.os }}" = windows ]; then
+          # fix multiple mingw runtimes on PATH: https://github.com/actions/runner-images/discussions/8372
+          export PATH="/c/mingw64/bin:$PATH"
+          cd cpp/build/helpers && \
+            ./petsird_generator.exe --binary testdata.petsirdbin && \
+            ./petsird_analysis.exe testdata.petsirdbin
+        else
+          just run-cpp
+        fi
     - name: Build cpp example
       run: |
-        just cmake_source_dir=ccp/example cmake_build_dir=cpp/example/build build-cpp
+        just cmake_source_dir=cpp/example cmake_build_dir=cpp/example/build build-cpp
     - id: prep
       name: Prepare deployment
       run: |
@@ -81,7 +100,7 @@ jobs:
         tgz="petsird_${tag}${DL_SUFFIX}"
         if test ${{ matrix.os }} = windows; then
           cd cpp/install
-          zip -r "../../$tgz" .
+          zip -r "../../$tgz" . || 7z a -tzip "../../$tgz" .
         else
           tar -czf "$tgz" -C cpp/install .
         fi
@@ -100,6 +119,42 @@ jobs:
       with:
         name: cpp-${{ matrix.os }}-petsird
         path: ${{ steps.prep.outputs.tgz }}
+  build-windows-vcpkg:
+    runs-on: windows-latest
+    env:
+      VCPKG_ROOT: C:\vcpkg # preset needs it; set explicitly in case the image drops it
+      VCPKG_BINARY_SOURCES: clear;files,C:/vcpkg-cache,readwrite
+    steps:
+    - uses: actions/checkout@v7
+      with: {submodules: recursive}
+    # preinstalled vcpkg can predate manifest baseline (breaking resolution)
+    - name: Fetch vcpkg baseline
+      run: |
+        git -C "$VCPKG_ROOT" fetch origin "$(sed -n 's/.*"builtin-baseline": "\(.*\)".*/\1/p' cpp/vcpkg.json)"
+    - name: Install yardl
+      run: |
+        DEST=$PWD/yardl ./install_yardl.sh
+        echo "$PWD/yardl" >> "$GITHUB_PATH"
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Build model
+      run: cd model && yardl generate
+    - name: Cache vcpkg binaries
+      uses: actions/cache@v6
+      with:
+        path: C:\vcpkg-cache
+        key: vcpkg-${{ runner.os }}-${{ hashFiles('cpp/vcpkg.json') }}
+        restore-keys: vcpkg-${{ runner.os }}-
+    - name: Configure
+      run: cd cpp && cmake --preset vcpkg
+    - name: Build
+      run: cmake --build cpp/build-vcpkg --config Release
+    - name: Install
+      run: cmake --install cpp/build-vcpkg --config Release
+    - name: Run cpp (binary format; vcpkg build has no HDF5)
+      run: |
+        cpp/build-vcpkg/helpers/Release/petsird_generator.exe --binary test.petsirdbin
+        cpp/build-vcpkg/helpers/Release/petsird_analysis.exe test.petsirdbin
   gh-release-draft:
     needs: build
     runs-on: ubuntu-slim

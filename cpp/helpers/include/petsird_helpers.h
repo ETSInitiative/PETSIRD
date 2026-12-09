@@ -124,8 +124,8 @@ expand_detection_bins(const ScannerInformation& scanner, const TypeOfModule& typ
   const auto& rep_module = scanner.scanner_geometry.replicated_modules[type_of_module];
   const auto& energy_bin_edges = scanner.event_energy_bin_edges[type_of_module];
   // TODO currently indices are uint32_t, so use this type to avoid compiler warnings
-  const uint32_t num_en = energy_bin_edges.NumberOfBins();
-  const uint32_t num_el_per_module = rep_module.object.detecting_elements.transforms.size();
+  const uint32_t num_en = static_cast<uint32_t>(energy_bin_edges.NumberOfBins());
+  const uint32_t num_el_per_module = static_cast<uint32_t>(rep_module.object.detecting_elements.transforms.size());
 
   std::vector<ExpandedDetectionBin> result;
   for (auto bin : list_of_detection_bins)
