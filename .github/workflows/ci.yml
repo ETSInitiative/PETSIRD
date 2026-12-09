@@ -58,15 +58,25 @@ jobs:
       run: pytest python
     - name: Build cpp
       run: |
+        # conda-forge win-64 hdf5 is MSVC-built; its C++ lib cannot link with MinGW
         if [ "${{ matrix.os }}" = windows ]; then
-          export HDF5_ROOT="$CONDA_PREFIX/Library"
+          just cmake_use_hdf5=OFF cmake_install_prefix="$PWD/cpp/install" build-cpp
         else
           export HDF5_ROOT="$CONDA_PREFIX"
+          just cmake_install_prefix="$PWD/cpp/install" build-cpp
         fi
-        just cmake_install_prefix="$PWD/cpp/install" build-cpp
         echo CMAKE_PREFIX_PATH="$PWD/cpp/install" >> $GITHUB_ENV
     - name: Run cpp
-      run: just run-cpp
+      run: |
+        if [ "${{ matrix.os }}" = windows ]; then
+          # fix multiple mingw runtimes on PATH: https://github.com/actions/runner-images/discussions/8372
+          export PATH="/c/mingw64/bin:$PATH"
+          cd cpp/build/helpers && \
+            ./petsird_generator.exe --binary testdata.petsirdbin && \
+            ./petsird_analysis.exe testdata.petsirdbin
+        else
+          just run-cpp
+        fi
     - name: Build cpp example
       run: |
         just cmake_source_dir=cpp/example cmake_build_dir=cpp/example/build build-cpp
