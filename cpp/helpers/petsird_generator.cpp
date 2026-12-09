@@ -264,7 +264,7 @@ get_header()
 
 // return uint between 0 and max-1
 uint32_t
-get_random_uint(int max)
+get_random_uint(std::size_t max)
 {
   return static_cast<unsigned>(rand() % max);
 }
@@ -387,8 +387,8 @@ main(int argc, char* argv[])
       const auto num_prompts_this_block = poisson(gen);
       const auto prompts_this_block = get_events(header, num_prompts_this_block);
       petsird::EventTimeBlock time_block;
-      time_block.time_interval.start = t * EVENT_TIME_BLOCK_DURATION;
-      time_block.time_interval.stop = (t + 1) * EVENT_TIME_BLOCK_DURATION;
+      time_block.time_interval.start = static_cast<uint32_t>(t * EVENT_TIME_BLOCK_DURATION);
+      time_block.time_interval.stop = static_cast<uint32_t>((t + 1) * EVENT_TIME_BLOCK_DURATION);
       auto& prompt_events = time_block.prompt_events;
       prompt_events.resize(1);
       prompt_events[type_of_module].resize(1);
